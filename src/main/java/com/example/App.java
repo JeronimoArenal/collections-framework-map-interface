@@ -13,7 +13,17 @@ public class App {
 
     public static void main(String[] args) {
 
-    List<Empleado> empleados = new ArrayList<>();
+        /**
+         * ¿Cuándo usar cada una?
+         * Declaración	            ¿Puedo añadir (add)?	          ¿Puedo leer (get)?	            Uso principal
+         * List<Persona>	        SÍ (Cualquier subclase)	          SÍ (Como Persona)	    El 90% de los casos. Cuando manejas la lista tú mismo.
+         * List<? extends Persona>	NO (Casi nada)	                  SÍ (Como Persona)	    Para métodos que solo leen datos de forma segura.
+         * List<? super Persona>	SÍ (Solo Personas/subclases)	  NO (Solo como Object)	Para métodos que solo escriben datos.
+         */
+
+//    List<? extends Persona> listadoGenerico = null;
+//    List<? super Persona> listadogenerico = new ArrayList<>();
+    List<Persona> listadoGenerico = new ArrayList<>();      //Es la única que permite añadir objetos y usar sus metodos
 
     Empleado emp1 = Empleado.builder()
             .nombre("Jorge Francisco")
@@ -135,10 +145,10 @@ public class App {
                 .fechaAltaFacultad(LocalDate.of(2020, Month.JANUARY,6))
                 .build();
 
-        empleados = Arrays.asList(emp1, emp2, emp3, emp4, emp5, emp5, emp6, emp7, emp8, emp9, emp10);
+        listadoGenerico = Arrays.asList(emp1, emp2, emp3, emp4, emp5, emp6, emp7, emp8, emp9, emp10, estud1);
 
         // Llamada al método
-        Map<Genero, List<Empleado>> agrupadosPorGenero = agruparPorGenero(empleados);
+        Map<Genero, List<Empleado>> agrupadosPorGenero = agruparPorGenero(listadoGenerico);
 
         // Ejemplo para imprimir el resultado
         agrupadosPorGenero.forEach((genero, lista) -> {
@@ -146,15 +156,41 @@ public class App {
             lista.forEach(e -> System.out.println(" - " + e.getNombre()));
         });
 
+        // Llamada
+        Map<Dpto, Map<Genero, List<Empleado>>> agrupados = agruparPorDptoYGenero(listadoGenerico);
+
+// Impresión con formato
+        agrupados.forEach((dpto, porGenero) -> {
+            System.out.println("\nDEPARTAMENTO: " + dpto);
+            porGenero.forEach((genero, empleados) -> {
+                System.out.println("  └─ Género: " + genero + " (" + empleados.size() + ")");
+                empleados.forEach(e -> System.out.println("     - " + e.getNombre()));
+            });
+        });
+
     }
 
     /**
      * Agrupar una lista de empleados por su género.
      */
-    public static Map<Genero, List<Empleado>> agruparPorGenero(List<Empleado> empleados) {
-        return empleados.stream()
+    public static Map<Genero, List<Empleado>> agruparPorGenero(List<Persona> personas) {
+        return personas.stream()
+                .filter(p -> p instanceof Empleado) // Solo nos interesan empleados
+                .map(p -> (Empleado) p)             // Convertimos de Persona a Empleado
                 .collect(Collectors.groupingBy(Empleado::getGenero));
+    }
 
+    /**
+     * Agrupar una lista de empleados por Dpto y Genero.
+     */
+    public static Map<Dpto, Map<Genero, List<Empleado>>> agruparPorDptoYGenero(List<Persona> personas) {
+        return personas.stream()
+                .filter(p -> p instanceof Empleado)
+                .map(p -> (Empleado) p)
+                .collect(Collectors.groupingBy(
+                        Empleado::getDpto, // Primer nivel: Departamento
+                        Collectors.groupingBy(Empleado::getGenero) // Segundo nivel: Género
+                ));
     }
 //Cuando se recorre una lista del mismo tipo de los elementos del valor el Collectors.toList() sobra;
 //    public static Map<Genero, List<Empleado>> agruparPorGenero(List<Empleado> empleados) {
