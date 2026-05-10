@@ -124,6 +124,17 @@ public class App {
                 .fechaAlta(LocalDate.of(2015, Month.SEPTEMBER,22))
                 .build();
 
+        Estudiante estud1 = Estudiante.builder()
+                .nombre("Alex Eduardo")
+                .primerApellido("Pillicita")
+                .segundoApellido("ChangoLuisa")
+                .genero(Genero.MASCULINO)
+                .fechaNacimiento(LocalDate.of(1991, Month.MAY, 25))
+                .totalAsignaturas(10)
+                .facultad(Facultad.INGENIERIA)
+                .fechaAltaFacultad(LocalDate.of(2020, Month.JANUARY,6))
+                .build();
+
         empleados = Arrays.asList(emp1, emp2, emp3, emp4, emp5, emp5, emp6, emp7, emp8, emp9, emp10);
 
         // Llamada al método
@@ -138,7 +149,7 @@ public class App {
     }
 
     /**
-     * Agrupa una lista de empleados por su género.
+     * Agrupar una lista de empleados por su género.
      */
     public static Map<Genero, List<Empleado>> agruparPorGenero(List<Empleado> empleados) {
         return empleados.stream()
