@@ -267,13 +267,11 @@ public class App {
      */
     public static Map<LocalDate, Double> salarioPromedioMujeresPorFechaAlta(List<Persona> personas) {
         return personas.stream()
-                .filter(p -> p instanceof Empleado)
+                .filter(p -> p instanceof Empleado emp && emp.getGenero() == Genero.FEMENINO)
                 .map(p -> (Empleado) p)
-                // Filtramos solo por género femenino
-                .filter(e -> e.getGenero() == Genero.FEMENINO)
                 .collect(Collectors.groupingBy(
-                        Empleado::getFechaAlta, // Agrupamos por la fecha de alta
-                        Collectors.averagingDouble(e -> e.getSalario().doubleValue()) // Calculamos el promedio
+                        Empleado::getFechaAlta,                                                         // Agrupamos por la fecha de alta
+                        Collectors.averagingDouble(emp -> emp.getSalario().doubleValue())      // Calculamos el promedio
                 ));
     }
 //Cuando se recorre una lista del mismo tipo de los elementos del valor el Collectors.toList() sobra;
