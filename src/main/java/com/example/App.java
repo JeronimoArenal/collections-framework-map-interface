@@ -150,7 +150,7 @@ public class App {
          */
         Map<Genero, List<Empleado>> agrupadosPorGenero = agruparPorGenero(listadoGenerico);
 
-        // Ejemplo para imprimir el resultado
+        // Imprimir
         agrupadosPorGenero.forEach((genero, lista) -> {
             System.out.println("Género: " + genero + " (Cantidad: " + lista.size() + ")");
             lista.forEach(e -> System.out.println(" - " + e.getNombre()));
@@ -203,6 +203,40 @@ public class App {
         promedios.forEach((fecha, promedio) ->
                 System.out.printf("Fecha: %s | Salario Medio: %.2f€%n", fecha, promedio)
         );
+
+        /**
+         * Recorremos un mapa con for-each y entrySet()
+         */
+        for (Map.Entry<LocalDate, Double> entrada : promedios.entrySet()) {
+            LocalDate fecha = entrada.getKey();
+            Double salario = entrada.getValue();
+            System.out.println(fecha + " -> " + salario);
+        }
+
+        for (Map.Entry<Dpto, Map<Genero, List<Empleado>>> entry1 : agrupados.entrySet()){
+            Dpto clave1 = entry1.getKey();
+
+            Map<Genero, List<Empleado>> valor1 = entry1.getValue();
+            for(Map.Entry<Genero, List<Empleado>> entry2 : valor1.entrySet()){
+                Genero clave2 = entry2.getKey();
+                List<Empleado> empleados = entry2.getValue();
+
+                System.out.println("Del Departamento: " + clave1 + "y dell genero "+ clave2);
+                System.out.println("Los empleados, ordenados por antiguedad: ");
+
+                // Ordenamos la lista antes de recorrerla
+                // Esto usa el compareTo que definimos en la clase Empleado
+                Collections.sort(empleados);
+
+                // Recorremos la lista ya ordenada
+                for (Empleado e : empleados) {
+                    System.out.println(" - [" + e.getFechaAlta() + "] " + e.getNombre());
+                }
+            }
+        }
+
+        // Imprimimos ell resultado del metodo
+        imprimirConStreams(agrupados);
 
     }
 
@@ -267,12 +301,30 @@ public class App {
      */
     public static Map<LocalDate, Double> salarioPromedioMujeresPorFechaAlta(List<Persona> personas) {
         return personas.stream()
-                .filter(p -> p instanceof Empleado emp && emp.getGenero() == Genero.FEMENINO)
+                .filter(p -> p instanceof Empleado emp && emp.getGenero().equals(Genero.FEMENINO))
                 .map(p -> (Empleado) p)
                 .collect(Collectors.groupingBy(
                         Empleado::getFechaAlta,                                                         // Agrupamos por la fecha de alta
                         Collectors.averagingDouble(emp -> emp.getSalario().doubleValue())      // Calculamos el promedio
                 ));
+    }
+
+    /**
+     * Recorremos el mapa  de empleados por genero y departamento pero esta vez con Operaciones de agregado
+     */
+    public static void imprimirConStreams(Map<Dpto, Map<Genero, List<Empleado>>> mapa) {
+        mapa.forEach((dpto, porGenero) -> {
+            System.out.println("\nDepartamento: " + dpto);
+
+            porGenero.forEach((genero, empleados) -> {
+                System.out.println("  Género: " + genero);
+                System.out.println("  Los empleados, ordenados por antigüedad:");
+
+                empleados.stream()
+                        .sorted()                       // Usa el compareTo de la clase Empleado (antigüedad)
+                        .forEach(e -> System.out.println("    - [" + e.getFechaAlta() + "] " + e.getNombre()));
+            });
+        });
     }
 //Cuando se recorre una lista del mismo tipo de los elementos del valor el Collectors.toList() sobra;
 //    public static Map<Genero, List<Empleado>> agruparPorGenero(List<Empleado> empleados) {
