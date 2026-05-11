@@ -304,13 +304,13 @@ public class App {
                 .filter(p -> p instanceof Empleado emp && emp.getGenero().equals(Genero.FEMENINO))
                 .map(p -> (Empleado) p)
                 .collect(Collectors.groupingBy(
-                        Empleado::getFechaAlta,                                                         // Agrupamos por la fecha de alta
-                        Collectors.averagingDouble(emp -> emp.getSalario().doubleValue())      // Calculamos el promedio
+                        Empleado::getFechaAlta,
+                        Collectors.averagingDouble(emp -> emp.getSalario().doubleValue())
                 ));
     }
 
     /**
-     * Recorremos el mapa  de empleados por genero y departamento pero esta vez con Operaciones de agregado
+     * Recorremos el mapa de empleados por genero y departamento pero esta vez con Operaciones de agregado
      */
     public static void imprimirConStreams(Map<Dpto, Map<Genero, List<Empleado>>> mapa) {
         mapa.forEach((dpto, porGenero) -> {
@@ -321,7 +321,7 @@ public class App {
                 System.out.println("  Los empleados, ordenados por antigüedad:");
 
                 empleados.stream()
-                        .sorted()                       // Usa el compareTo de la clase Empleado (antigüedad)
+                        .sorted()
                         .forEach(e -> System.out.println("    - [" + e.getFechaAlta() + "] " + e.getNombre()));
             });
         });
